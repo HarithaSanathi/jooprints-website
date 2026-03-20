@@ -1,0 +1,260 @@
+{% comment %}
+  JOO PRINTS - Enhanced Shopify Customizer Snippet
+  Style: Premium Glassmorphism (Works with Dawn/Sense/Craft themes)
+{% endcomment %}
+
+<!-- Load Dependencies -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+
+<style>
+/* --- PREMIUM SHOPIFY CUSTOMIZER STYLES --- */
+.shopify-customizer-trigger { margin: 2rem 0; }
+
+.btn-customize-trigger {
+    width: 100%; transition: 0.3s;
+    background: #000; color: #fff;
+    padding: 1.5rem; font-size: 1.6rem; font-weight: 600;
+    border: none; border-radius: 4px; cursor: pointer;
+    letter-spacing: 0.1rem; text-transform: uppercase;
+}
+.btn-customize-trigger:hover { 
+    background: #333; transform: translateY(-2px); 
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1); 
+}
+
+#customizerModal.modal-overlay {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); z-index: 99999;
+    display: none; place-items: center; padding: 20px; backdrop-filter: blur(10px);
+}
+#customizerModal.active { display: grid; }
+
+.customizer-box {
+    background: #fff; width: 100%; max-width: 1100px; height: 90vh;
+    border-radius: 20px; display: flex; overflow: hidden;
+    box-shadow: 0 50px 100px rgba(0,0,0,0.5);
+}
+
+.customizer-preview { flex: 1.4; background: #f7f7f7; display: grid; place-items: center; position: relative; padding: 40px; }
+.customizer-sidebar { 
+    flex: 1; padding: 40px; border-left: 1px solid #efefef; 
+    overflow-y: auto; background: #fff; display: flex; flex-direction: column; 
+}
+
+#previewFrame {
+    width: 360px; height: 360px; background: #fff; border: 15px solid #fff; border-radius: 4px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.2); position: relative; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.frame-inner-border { position: absolute; inset: 15px; border: 1px solid rgba(0,0,0,0.1); pointer-events: none; z-index: 10; }
+
+.sidebar-heading { font-size: 24px; font-weight: 800; margin-bottom: 10px; color: #121212; }
+.sidebar-subtext { font-size: 14px; color: #666; margin-bottom: 30px; }
+
+.control-group { margin-bottom: 30px; }
+.control-label { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; color: #121212; letter-spacing: 1px; margin-bottom: 12px; }
+
+/* Layout Selector - 5 Linear Options */
+.layout-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; }
+.layout-item { flex: 0 0 75px; text-align: center; cursor: pointer; transition: 0.3s; opacity: 0.5; }
+.layout-item:hover { opacity: 1; }
+.layout-item.active { opacity: 1; }
+.layout-item .icon { 
+    width: 60px; height: 45px; background: #fff; border: 2px solid #e2e8f0; 
+    border-radius: 6px; margin: 0 auto 8px; display: grid; place-items: center; transition: 0.2s;
+}
+.layout-item.active .icon { border-color: #000; transform: scale(1.1); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.layout-item span { font-size: 10px; font-weight: 800; color: #121212; }
+
+/* Custom Inputs */
+input[type="text"] { width: 100%; padding: 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; transition: 0.2s; }
+input[type="text"]:focus { border-color: #000; }
+
+.btn-add-cart { 
+    width: 100%; padding: 18px; background: #121212; color: #fff; 
+    border: none; border-radius: 8px; font-size: 16px; font-weight: 800; cursor: pointer; 
+    transition: 0.3s; margin-top: auto;
+}
+.btn-add-cart:hover { background: #333; transform: translateY(-2px); }
+
+.modal-close-x { position: absolute; top: 20px; right: 20px; font-size: 24px; cursor: pointer; color: #666; background: none; border: none; z-index: 10; }
+
+@media (max-width: 768px) {
+    .customizer-box { flex-direction: column; overflow-y: auto; height: 95vh; }
+    .customizer-preview { padding: 40px 20px; min-height: 400px; }
+    .customizer-sidebar { border-left: none; border-top: 1px solid #efefef; padding: 30px 20px; }
+}
+</style>
+
+<!-- Product Page Integration -->
+<div class="shopify-customizer-trigger">
+    <button type="button" class="btn-customize-trigger" id="openShopifyCustomizer">Personalize Now</button>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="customizerModal">
+    <div class="customizer-box">
+        <button type="button" class="modal-close-x" id="closeShopifyCustomizer">✕</button>
+        
+        <div class="customizer-preview">
+            <div id="previewFrame">
+                <div id="innerFrameBorder" class="frame-inner-border" style="display:none;"></div>
+                <canvas id="customizerCanvas" width="330" height="330"></canvas>
+            </div>
+        </div>
+
+        <div class="customizer-sidebar">
+            <h2 class="sidebar-heading">Customize Gift</h2>
+            <p class="sidebar-subtext">Add your photo and choosing a layout style.</p>
+
+            <div class="control-group">
+                <label class="control-label">1. Upload Image</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="file" id="shopifyImageFile" accept="image/*" style="display: none;">
+                    <button type="button" onclick="document.getElementById('shopifyImageFile').click()" style="width:100%; padding:14px; border: 1.5px dashed #ccc; background:#f9f9f9; border-radius:8px; cursor:pointer; font-weight:700;">Click to Upload Photo</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">2. Personal Text</label>
+                <input type="text" id="shopifyText" placeholder="Name or Date (Optional)">
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">3. Select Layout Style (5 Styles)</label>
+                <div class="layout-row">
+                    <div class="layout-item active" onclick="setShopStyle(this, 's1')">
+                        <div class="icon"><div style="width:30px;height:20px;border:1px solid #ddd;padding:2px;"><div style="width:100%;height:100%;border:1.5px solid #000;"></div></div></div>
+                        <span>Style 1</span>
+                    </div>
+                    <div class="layout-item" onclick="setShopStyle(this, 's2')">
+                        <div class="icon"><div style="width:30px;height:20px;border:1px solid #ddd;background:#f9f9f9;"></div></div>
+                        <span>Style 2</span>
+                    </div>
+                    <div class="layout-item" onclick="setShopStyle(this, 's3')">
+                        <div class="icon"><div style="width:30px;height:20px;border:1px solid #ddd;box-shadow: 2px 2px 5px rgba(0,0,0,0.1);"></div></div>
+                        <span>Style 3</span>
+                    </div>
+                    <div class="layout-item" onclick="setShopStyle(this, 's4')">
+                        <div class="icon"><div style="width:35px;height:12px;border:1px solid #ddd;"></div></div>
+                        <span>Style 4</span>
+                    </div>
+                    <div class="layout-item" onclick="setShopStyle(this, 's5')">
+                        <div class="icon"><div style="width:30px;height:20px;border:1.5px dashed #000;"></div></div>
+                        <span>Style 5</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">4. Image Zoom</label>
+                <input type="range" id="shopifyZoom" min="0.1" max="2" step="0.01" value="1" style="width:100%;">
+            </div>
+
+            <button type="button" class="btn-add-cart" id="shopifyAddToCartBtn">Add to Cart →</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    let canvas = null;
+    let userImgObj = null;
+    const modal = document.getElementById('customizerModal');
+    const previewFrame = document.getElementById('previewFrame');
+    const innerBorder = document.getElementById('innerFrameBorder');
+
+    document.getElementById('openShopifyCustomizer').onclick = () => {
+        modal.classList.add('active');
+        if (!canvas) {
+            canvas = new fabric.Canvas('customizerCanvas', { backgroundColor: '#fcfcfc', preserveObjectStacking: true });
+        }
+    };
+
+    document.getElementById('closeShopifyCustomizer').onclick = () => modal.classList.remove('active');
+
+    document.getElementById('shopifyImageFile').onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                fabric.Image.fromURL(event.target.result, (img) => {
+                    canvas.clear();
+                    const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+                    img.set({
+                        left: canvas.width / 2, top: canvas.height / 2,
+                        originX: 'center', originY: 'center',
+                        scaleX: scale, scaleY: scale
+                    });
+                    canvas.add(img);
+                    canvas.setActiveObject(img);
+                    userImgObj = img;
+                    document.getElementById('shopifyZoom').min = scale * 0.5;
+                    document.getElementById('shopifyZoom').max = scale * 4;
+                    document.getElementById('shopifyZoom').value = scale;
+                    canvas.requestRenderAll();
+                }, { crossOrigin: 'anonymous' });
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    window.setShopStyle = (el, style) => {
+        document.querySelectorAll('.layout-item').forEach(i => i.classList.remove('active'));
+        el.classList.add('active');
+        
+        // Reset
+        innerBorder.style.display = 'none';
+        previewFrame.style.width = '360px'; previewFrame.style.height = '360px';
+        previewFrame.style.borderRadius = '4px'; previewFrame.style.border = '15px solid #fff';
+        previewFrame.style.boxShadow = '0 30px 60px rgba(0,0,0,0.2)';
+
+        if(style === 's1') { innerBorder.style.display = 'block'; }
+        else if(style === 's3') { previewFrame.style.boxShadow = '0 60px 120px rgba(0,0,0,0.3)'; }
+        else if(style === 's4') { previewFrame.style.height = '240px'; previewFrame.style.width = '420px'; }
+        else if(style === 's5') { previewFrame.style.border = '2px solid #fff'; }
+
+        // Update canvas size if needed
+        setTimeout(() => {
+            const box = previewFrame.getBoundingClientRect();
+            canvas.setDimensions({ width: box.width - 30, height: box.height - 30 });
+            canvas.requestRenderAll();
+        }, 100);
+    };
+
+    document.getElementById('shopifyZoom').oninput = (e) => {
+        if(userImgObj) {
+            userImgObj.scale(parseFloat(e.target.value));
+            canvas.requestRenderAll();
+        }
+    };
+
+    document.getElementById('shopifyAddToCartBtn').onclick = () => {
+        if (!userImgObj) return alert("Please upload a photo first!");
+        
+        const designData = canvas.toDataURL({ format: 'jpeg', quality: 0.8 });
+        const text = document.getElementById('shopifyText').value;
+
+        // AJAX Add to Cart (Shopify Standard)
+        const variantId = {{ product.selected_or_first_available_variant.id | default: 0 }};
+        if(variantId === 0) return alert("Error: Product variant ID not found.");
+
+        let formData = {
+            'items': [{
+                'id': variantId,
+                'properties': {
+                    'Personalization': text || 'None',
+                    '_DesignPreview': designData // Private property
+                }
+            }]
+        };
+
+        fetch(window.Shopify.routes.root + 'cart/add.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+        })
+        .then(() => window.location.href = '/cart')
+        .catch(() => alert("Checkout error. Ensure you are on a live Shopify product page."));
+    };
+})();
+</script>
