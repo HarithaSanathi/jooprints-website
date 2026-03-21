@@ -494,10 +494,12 @@
                 badge: badge
             };
 
+            console.log("Attempting to insert:", newProduct);
             const { error } = await supabaseClient.from('products').insert([newProduct]);
 
             if (error) {
-                alert("Error saving product: " + error.message);
+                console.error("Supabase Insert Error:", error);
+                alert("Error saving product: " + (error.message || JSON.stringify(error)));
             } else {
                 showToast('🚀 Product live on Storefront!');
                 e.target.reset();
@@ -535,9 +537,11 @@
 
         window.deleteProduct = async (id) => {
             if(confirm('🚨 This will permanently remove this item from the storefront. Proceed?')) {
+                console.log("Attempting to delete ID:", id);
                 const { error } = await supabaseClient.from('products').delete().eq('id', id);
                 if (error) {
-                    alert("Error deleting product: " + error.message);
+                    console.error("Supabase Delete Error:", error);
+                    alert("Error deleting product: " + (error.message || JSON.stringify(error)));
                 } else {
                     loadCustomProducts();
                     showToast('Item deleted successfully!');
