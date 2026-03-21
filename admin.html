@@ -537,8 +537,9 @@
 
         window.deleteProduct = async (id) => {
             if(confirm('🚨 This will permanently remove this item from the storefront. Proceed?')) {
-                console.log("Attempting to delete ID:", id);
-                const { error } = await supabaseClient.from('products').delete().eq('id', id);
+                const numericId = parseInt(id, 10);
+                console.log("Attempting to delete ID:", numericId);
+                const { error } = await supabaseClient.from('products').delete().eq('id', numericId);
                 if (error) {
                     console.error("Supabase Delete Error:", error);
                     alert("Error deleting product: " + (error.message || JSON.stringify(error)));
