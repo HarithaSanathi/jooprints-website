@@ -4,7 +4,7 @@
 ═══════════════════════════════════════ */
 
 // ─── SUPABASE CONFIG ─────────────────
-const SUPABASE_URL = 'https://weiupifdkgwumiizazr.supabase.co';
+const SUPABASE_URL = 'https://weiupifdkgwumiiizazr.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndlaXVwaWZka2d3dW1paWl6YXpyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwMjQ1MjgsImV4cCI6MjA4OTYwMDUyOH0.DAhE8XFrY-mr8BI_olsjTTFWveNJNBfHZQSBgvK_IlM';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -26,7 +26,9 @@ async function fetchLiveProducts() {
       bgClass: p.bgClass || 'bg-orange',
       price: p.price || 999,
       oldPrice: p.oldPrice || 1299,
-      discount: p.discount || '23% off'
+      discount: p.discount || '23% off',
+      rating: p.rating || 5.0,
+      reviews: p.reviews || 0
     }));
     
     renderProducts();
